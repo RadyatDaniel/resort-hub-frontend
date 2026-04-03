@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Dashboard | Resort Hub</title>
+  <link rel="stylesheet" href="/static/css/resort-hub.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Dev Switcher -->
+  <div class="dev-switcher">
+    <span class="dev-switcher-title">DEV MODE</span>
+    <div class="dev-switcher-buttons">
+      <button class="dev-btn" onclick="switchView('guest')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        Guest
+      </button>
+      <button class="dev-btn" onclick="switchView('manager')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"></path>
+          <path d="m19 9-5 5-4-4-3 3"></path>
+        </svg>
+        Manager
+      </button>
+      <button class="dev-btn active" onclick="switchView('employee')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        Employee
+      </button>
+    </div>
+    <button class="dev-btn logout-btn" onclick="logout()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" x2="9" y1="12" y2="12"></line>
+      </svg>
+      Logout
+    </button>
+  </div>
+
+  <div class="employee-dashboard">
+    <!-- Header -->
+    <header class="dashboard-header">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="dashboard-title">Staff Operations</h1>
+          <p class="dashboard-subtitle">Welcome, <!-- {{ employee.name }} -->Sarah M. | <!-- {{ employee.role }} -->Front Desk</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="badge badge-green">On Shift</span>
+          <div class="avatar avatar-sm">SM</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="stat-card">
+        <div class="stat-icon gold" style="width:32px;height:32px;margin-bottom:0.5rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+          </svg>
+        </div>
+        <div class="stat-value text-lg">5</div>
+        <div class="stat-label">Active Alerts</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green" style="width:32px;height:32px;margin-bottom:0.5rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="stat-value text-lg">12</div>
+        <div class="stat-label">Tasks Done</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon blue" style="width:32px;height:32px;margin-bottom:0.5rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div class="stat-value text-lg">4h 23m</div>
+        <div class="stat-label">Shift Time</div>
+      </div>
+    </div>
+
+    <!-- Mood Alert Feed -->
+    <section class="mood-feed-section">
+      <div class="section-header mb-4">
+        <h3 class="section-title">Service Recovery Alerts</h3>
+        <span class="badge badge-red">3 Urgent</span>
+      </div>
+
+      <!-- {% for alert in mood_alerts %} -->
+      <div class="mood-card negative">
+        <div class="mood-card-header">
+          <span class="mood-room">Room 302 - Mr. Anderson</span>
+          <span class="mood-time">5 min ago</span>
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-red">Negative Sentiment</span>
+          <span class="badge badge-gold">Priority: High</span>
+        </div>
+        <p class="mood-issue">Issue: AC unit making loud noise, guest unable to sleep. Requested immediate assistance.</p>
+        <div class="mood-actions">
+          <button class="btn btn-sm btn-gold" onclick="respondToAlert('302')">Respond Now</button>
+          <button class="btn btn-sm btn-outline">Assign to Maintenance</button>
+          <button class="btn btn-sm" style="background:var(--gray-100);color:var(--gray-600);">View History</button>
+        </div>
+      </div>
+
+      <div class="mood-card negative">
+        <div class="mood-card-header">
+          <span class="mood-room">Room 415 - Mrs. Chen</span>
+          <span class="mood-time">12 min ago</span>
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-red">Negative Sentiment</span>
+          <span class="badge badge-gold">Priority: High</span>
+        </div>
+        <p class="mood-issue">Issue: Room service order arrived cold. Guest expressed disappointment with food quality.</p>
+        <div class="mood-actions">
+          <button class="btn btn-sm btn-gold" onclick="respondToAlert('415')">Respond Now</button>
+          <button class="btn btn-sm btn-outline">Escalate to F&B</button>
+          <button class="btn btn-sm" style="background:var(--gray-100);color:var(--gray-600);">View History</button>
+        </div>
+      </div>
+
+      <div class="mood-card neutral">
+        <div class="mood-card-header">
+          <span class="mood-room">Room 208 - Dr. Williams</span>
+          <span class="mood-time">28 min ago</span>
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-gold">Neutral Sentiment</span>
+          <span class="badge badge-gray">Priority: Medium</span>
+        </div>
+        <p class="mood-issue">Request: Additional towels and late checkout inquiry for tomorrow.</p>
+        <div class="mood-actions">
+          <button class="btn btn-sm btn-gold" onclick="respondToAlert('208')">Handle Request</button>
+          <button class="btn btn-sm" style="background:var(--gray-100);color:var(--gray-600);">Mark Resolved</button>
+        </div>
+      </div>
+
+      <div class="mood-card positive">
+        <div class="mood-card-header">
+          <span class="mood-room">Room 501 - The Johnsons</span>
+          <span class="mood-time">45 min ago</span>
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-green">Positive Sentiment</span>
+          <span class="badge badge-gray">Priority: Low</span>
+        </div>
+        <p class="mood-issue">Feedback: Guest praised the spa experience. Mentioned they would love dinner recommendations.</p>
+        <div class="mood-actions">
+          <button class="btn btn-sm btn-forest" onclick="respondToAlert('501')">Send Recommendations</button>
+          <button class="btn btn-sm" style="background:var(--gray-100);color:var(--gray-600);">Archive</button>
+        </div>
+      </div>
+      <!-- {% endfor %} -->
+    </section>
+
+    <!-- Scan to Verify Section -->
+    <section class="scan-verify-section">
+      <div class="section-header mb-4">
+        <h3 class="section-title">Payment Verification</h3>
+      </div>
+      <div class="scan-verify-card">
+        <div class="scan-verify-header">
+          <h4 class="text-sm font-semibold">Scan to Verify Payment</h4>
+          <p class="text-xs text-gray">Point camera at guest&apos;s Telebirr QR code</p>
+        </div>
+        <div class="scan-verify-camera">
+          <div class="scanner-frame" style="inset:20%;">
+            <div class="scanner-corners">
+              <div class="scanner-corner tl"></div>
+              <div class="scanner-corner tr"></div>
+              <div class="scanner-corner bl"></div>
+              <div class="scanner-corner br"></div>
+            </div>
+            <div class="scanner-line"></div>
+          </div>
+          <div style="position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);text-align:center;">
+            <p class="text-white text-sm">Camera ready</p>
+          </div>
+        </div>
+        <div class="scan-verify-footer">
+          <button class="btn btn-outline flex-1">Enter Code</button>
+          <button class="btn btn-telebirr flex-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+            Verify Payment
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Order Queue (Kanban) -->
+    <section class="order-queue-section">
+      <div class="section-header mb-4">
+        <h3 class="section-title">Kitchen & Bar Orders</h3>
+        <button class="btn btn-sm btn-forest">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="M12 5v14"></path>
+          </svg>
+          New Order
+        </button>
+      </div>
+
+      <div class="kanban-board">
+        <!-- To-Do Column -->
+        <div class="kanban-column">
+          <div class="kanban-header">
+            <span class="kanban-title">To-Do</span>
+            <span class="kanban-count">4</span>
+          </div>
+          <div class="kanban-cards">
+            <!-- {% for order in orders_todo %} -->
+            <div class="order-card" draggable="true">
+              <div class="order-card-header">
+                <span class="order-id">#ORD-2847</span>
+                <span class="badge badge-red">Urgent</span>
+              </div>
+              <p class="order-items">2x Grilled Salmon, 1x Caesar Salad, 2x Mango Smoothie</p>
+              <div class="order-meta">
+                <span>Room 302</span>
+                <span>8 min ago</span>
+              </div>
+            </div>
+
+            <div class="order-card" draggable="true">
+              <div class="order-card-header">
+                <span class="order-id">#ORD-2848</span>
+                <span class="badge badge-gold">Normal</span>
+              </div>
+              <p class="order-items">1x Club Sandwich, 1x French Fries, 1x Iced Coffee</p>
+              <div class="order-meta">
+                <span>Poolside - Table 5</span>
+                <span>5 min ago</span>
+              </div>
+            </div>
+
+            <div class="order-card" draggable="true">
+              <div class="order-card-header">
+                <span class="order-id">#ORD-2849</span>
+                <span class="badge badge-gold">Normal</span>
+              </div>
+              <p class="order-items">3x Mojito, 2x Piña Colada</p>
+              <div class="order-meta">
+                <span>Bar - Seat 12</span>
+                <span>3 min ago</span>
+              </div>
+            </div>
+
+            <div class="order-card" draggable="true">
+              <div class="order-card-header">
+                <span class="order-id">#ORD-2850</span>
+                <span class="badge badge-gray">Low</span>
+              </div>
+              <p class="order-items">1x Fruit Platter, 1x Green Tea</p>
+              <div class="order-meta">
+                <span>Room 415</span>
+                <span>1 min ago</span>
+              </div>
+            </div>
+            <!-- {% endfor %} -->
+          </div>
+        </div>
+
+        <!-- In Progress Column -->
+        <div class="kanban-column">
+          <div class="kanban-header">
+            <span class="kanban-title">In Progress</span>
+            <span class="kanban-count">2</span>
+          </div>
+          <div class="kanban-cards">
+            <!-- {% for order in orders_progress %} -->
+            <div class="order-card" draggable="true" style="border-left: 3px solid var(--gold);">
+              <div class="order-card-header">
+                <span class="order-id">#ORD-2845</span>
+                <span class="badge badge-gold">Cooking</span>
+              </div>
+              <p class="order-items">1x Beef Tenderloin, 1x Lobster Bisque, 2x Red Wine</p>
+              <div class="order-meta">
+                <span>Restaurant - Table 8</span>
+                <span>ETA: 12 min</span>
+              </div>
+              <div class="progress-bar mt-2" style="height:4px;">
+                <div class="progress-fill" style="width:65%;"></div>
+              </div>
+            </div>
+
+            <div class="order-card" draggable="true" style="border-left: 3px solid var(--gold);">
+              <div class="order-card-header">
+                <span class="order-id">#ORD-2846</span>
+                <span class="badge badge-blue">Preparing</span>
+              </div>
+              <p class="order-items">2x Espresso Martini, 1x Whiskey Sour</p>
+              <div class="order-meta">
+                <span>Lounge - VIP Section</span>
+                <span>ETA: 3 min</span>
+              </div>
+              <div class="progress-bar mt-2" style="height:4px;">
+                <div class="progress-fill" style="width:85%;"></div>
+              </div>
+            </div>
+            <!-- {% endfor %} -->
+          </div>
+        </div>
+
+        <!-- Completed Column -->
+        <div class="kanban-column">
+          <div class="kanban-header">
+            <span class="kanban-title">Completed</span>
+            <span class="kanban-count">3</span>
+          </div>
+          <div class="kanban-cards">
+            <!-- {% for order in orders_completed %} -->
+            <div class="order-card" draggable="true" style="border-left: 3px solid var(--green-500); opacity: 0.8;">
+              <div class="order-card-header">
+                <span class="order-id">#ORD-2842</span>
+                <span class="badge badge-green">Delivered</span>
+              </div>
+              <p class="order-items">2x Breakfast Buffet Pass</p>
+              <div class="order-meta">
+                <span>Room 501</span>
+                <span>Completed 15m ago</span>
+              </div>
+            </div>
+
+            <div class="order-card" draggable="true" style="border-left: 3px solid var(--green-500); opacity: 0.8;">
+              <div class="order-card-header">
+                <span class="order-id">#ORD-2843</span>
+                <span class="badge badge-green">Delivered</span>
+              </div>
+              <p class="order-items">1x Kids Menu, 1x Pasta Carbonara</p>
+              <div class="order-meta">
+                <span>Restaurant - Table 3</span>
+                <span>Completed 22m ago</span>
+              </div>
+            </div>
+
+            <div class="order-card" draggable="true" style="border-left: 3px solid var(--green-500); opacity: 0.8;">
+              <div class="order-card-header">
+                <span class="order-id">#ORD-2844</span>
+                <span class="badge badge-green">Picked Up</span>
+              </div>
+              <p class="order-items">4x Fresh Juice, 2x Croissant</p>
+              <div class="order-meta">
+                <span>Lobby Cafe</span>
+                <span>Completed 30m ago</span>
+              </div>
+            </div>
+            <!-- {% endfor %} -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/js/resort-hub.js"></script>
+</body>
+</html>
